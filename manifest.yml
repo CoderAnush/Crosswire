@@ -1,0 +1,23 @@
+modules:
+  jira:globalPage:
+    - key: radar
+      title: Crosswire
+      resource: global
+      render: native
+      resolver:
+        function: resolver
+  llm:
+    - key: crosswire-llm
+      model: [claude]
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: global
+    path: src/frontend/global.tsx
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/6f48df96-2dc5-4fdf-b721-0fc75d1f7ce7
