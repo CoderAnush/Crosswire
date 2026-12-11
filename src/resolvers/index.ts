@@ -39,7 +39,7 @@ resolver.define('testAi', async (): Promise<Result<AiTestData>> => {
         { role: 'system', content: 'Answer in one short sentence.' },
         { role: 'user', content: 'Say that the Crosswire AI check worked.' },
       ],
-      max_completion_tokens: 100,
+      max_completion_tokens: 1000,
     });
 
     // The reply is a list of parts. Join the text parts into one string.
