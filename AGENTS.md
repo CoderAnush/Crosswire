@@ -50,6 +50,8 @@ You MUST NOT use common React components such as <div>, <strong>, etc. This will
 Instead, you MUST ONLY use components exported by UI Kit, which are: Badge, BarChart, Box, Button, ButtonGroup, Calendar, Checkbox, Code, CodeBlock, DatePicker, EmptyState, ErrorMessage, Form, FormFooter, FormHeader, FormSection, Heading, HelperMessage, HorizontalBarChart, HorizontalStackBarChart, Icon, Inline, Label, LineChart, LinkButton, List, ListItem, LoadingButton, Lozenge, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition, PieChart, ProgressBar, ProgressTracker, Radio, RadioGroup, Range, Select, SectionMessage, SectionMessageAction, SingleValueChart, Spinner, Stack, StackBarChart, Tab, TabList, TabPanel, Tabs, Tag, TagGroup, TextArea, Textfield, TimePicker, Toggle, Tooltip, Text, ValidMessage, RequiredAsterisk, Image, Link, UserPicker, User, UserGroup, Em, Strike, Strong, Frame, DynamicTable, InlineEdit, Popup, AdfRenderer
 If your resolver no longer contains any definitions, you may delete it and remove it from the manifest.
 
+Before using any component from this list, confirm that it is exported by the installed `@forge/react` package. Atlassian's current components page does not list `Tab`, `TabList`, `TabPanel` or `ModalTransition`, so this list may be out of date.
+
 Note that THERE IS NOT UI KIT COMPONENT NAMED "Table" - always use "DynamicTable" instead! Using "Table" will cause the app not to render.
 
 # Storing Data
@@ -72,7 +74,7 @@ Use the `--verbose` command to troubleshoot a failing command.
 
 # Deployments
 
-To deploy the app, use the command `deploy --non-interactive --e <environment-name>`
+To deploy the app, use the command `deploy --non-interactive -e <environment-name>`
 Use the development environment unless the user has specified otherwise.
 NEVER deploy with the --no-verify flag unless the user has requested that you do so.
 

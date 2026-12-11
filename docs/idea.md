@@ -300,9 +300,9 @@ Things
 
 | Severity | Meaning | Colour (Lozenge) |
 |---|---|---|
-| Critical | Will break unless someone acts, within 30 days | removed (red) |
-| Warning | Likely problem, or Critical more than 30 days away | moved (yellow) |
-| Watch | Possible overlap, needs a human look | inprogress (blue) |
+| Critical | Will break unless someone acts, within 30 days | danger (red) |
+| Warning | Likely problem, or Critical more than 30 days away | warning (yellow) |
+| Watch | Possible overlap, needs a human look | information (blue) |
 
 Always show the word as well as the colour.
 
@@ -384,7 +384,7 @@ Reading an item with AI can take many seconds. A user interface function is limi
 | Tests | Vitest | Fast tests for the matcher |
 
 ### What you need installed
-- Node.js LTS: 22.x (22.23.4 or later) or 24.x (24.22.1 or later).
+- Node.js LTS: 22.x or 24.x. Atlassian's docs name only the major versions. The project minimums 22.23.4 and 24.22.1 are unconfirmed. [VERIFY]
 - Forge CLI: `npm install -g @forge/cli`
 - An Atlassian account, a free cloud developer site with Jira and Confluence, and an API token for `forge login`.
 
@@ -412,7 +412,7 @@ CREATE TABLE IF NOT EXISTS items (
   source       VARCHAR(10)  NOT NULL,
   source_id    VARCHAR(50)  NOT NULL,
   title        VARCHAR(300) NOT NULL,
-  team_id      VARCHAR(80)  NULL,
+  team_id      VARCHAR(80)  NOT NULL,
   owner_id     VARCHAR(128) NULL,
   content_hash CHAR(64)     NOT NULL,
   state        VARCHAR(20)  NOT NULL,      -- active, done, deleted
@@ -439,7 +439,6 @@ CREATE TABLE IF NOT EXISTS clashes (
   claim_a      VARCHAR(36)  NOT NULL,
   claim_b      VARCHAR(36)  NOT NULL,
   hit_date     DATE         NULL,
-  explanation  TEXT         NULL,
   verdict_by   VARCHAR(128) NULL,
   verdict_note VARCHAR(500) NULL,
   updated_at   DATETIME     NOT NULL
@@ -643,7 +642,7 @@ Expose **read-only** tools only. A coding assistant should not change clash verd
 **Setup that judges need to know**
 - External MCP access is **off by default**. A site or organisation admin enables it under *Apps → Sites → your site → Connected apps*.
 - The address is `https://mcp.atlassian.com/forge/<appId>`.
-- From 5 January 2027, apps with `rovo:mcp` must also define `app.rovo` metadata, or new deploys are blocked. Add it now. **[VERIFY the schema in the current docs]**
+- From 5 January 2027, apps with `rovo:mcp` must also define `app.rovo` metadata, or new deploys are blocked. Add it now. Required keys: `tag` (max 8 characters), `description` (max 100 characters) and `keywords` (combined max 50 characters). See `ARCHITECTURE.md` section 9 for the form.
 
 ## 17. Teamwork Graph integration
 
@@ -785,12 +784,14 @@ modules:
         - avi:jira:created:issue
         - avi:jira:updated:issue
         - avi:jira:deleted:issue
+        - avi:confluence:created:page
         - avi:confluence:updated:page
-        # [VERIFY] page-created and page-deleted event keys
+        - avi:confluence:deleted:page
+        - avi:confluence:trashed:page
       filter:
         ignoreSelf: true
     - key: lifecycle
-      function: migrate
+      function: onLifecycle
       events: [avi:forge:installed:app, avi:forge:upgraded:app]
   consumer:
     - key: reader

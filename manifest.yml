@@ -9,15 +9,56 @@ modules:
   llm:
     - key: crosswire-llm
       model: [claude]
+  sql:
+    - key: crosswire-db
+      engine: mysql
+  rovo:agent:
+    - key: crosswire-agent
+      name: Crosswire
+      description: Finds where teams' work will collide.
+      prompt: resource:agent-prompt;crosswire.md
+      conversationStarters:
+        - What could break my team's work?
+        - Who depends on the orders table?
+        - I want to remove an API. Is that safe?
+      actions: [list-clashes]
+  action:
+    - key: list-clashes
+      name: List clashes
+      function: listClashesAction
+      actionVerb: GET
+      description: List open clashes between teams, optionally for one team or severity.
+      inputs:
+        team: { title: Team, type: string, required: false, description: Team or project key }
+        severity: { title: Severity, type: string, required: false, description: critical, warning or watch }
+  rovo:mcp:
+    - key: crosswire-mcp
+      name: Crosswire
+      tools: [list-clashes]
   function:
     - key: resolver
       handler: index.handler
+    - key: listClashesAction
+      handler: index.listClashesAction
 resources:
   - key: global
     path: src/frontend/global.tsx
+  - key: agent-prompt
+    path: prompts
 app:
   runtime:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/6f48df96-2dc5-4fdf-b721-0fc75d1f7ce7
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - storage:app
+    - read:page:confluence
+    - read:space:confluence
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - read:graph:issue:jira
+    - read:graph:page:confluence

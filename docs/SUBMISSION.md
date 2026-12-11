@@ -33,7 +33,7 @@ Read the official Rules page and add anything it requires that is missing here.
 
 1. Deploy to production: `forge deploy -e production`
 2. Open the Developer Console and select Crosswire.
-3. Go to **Distribution**, then **Edit controls**, and choose to share the app. **[VERIFY the current labels]**
+3. Go to **Distribution controls**, click **Edit**, and choose **Sharing within organization** or **Sharing**. Save. Generating a new link disables the old one.
 4. Fill in the required details and copy the installation link.
 5. Test it on a site that has never had the app.
 

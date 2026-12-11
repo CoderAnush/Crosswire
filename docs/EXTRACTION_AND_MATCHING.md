@@ -42,7 +42,7 @@ The cost of this choice: anything the claim format cannot express is invisible. 
 
 Special cases:
 - **Replace A with B** gives two claims: removes A, delivers B.
-- **Migrate from A to B** gives: removes our use of A is *not* a removal of A. If one team only stops using A, report `needs B` and nothing about A.
+- **Migrate from A to B**: a team that only stops using A is not removing A. Report `needs B` and nothing about A.
 - **Stop using** something is not removing it.
 - **Rename X to Y** gives `changes X`.
 - **Deprecate with no end date** gives `removes` with a null date.
@@ -376,6 +376,8 @@ export function fingerprint(type: ClashType, thingId: string, itemKeyA: string, 
 ```
 
 It uses item keys, not claim IDs, because claim IDs change on every read.
+
+**[VERIFY]** Atlassian says built-in Node modules can be imported on the native runtime, but does not name `node:crypto` specifically. Confirm by deploying, and make sure the file still runs under Vitest.
 
 A consequence to know: if dates change so that the type changes (for example from `removed_before_needed` to `removed_while_in_use`), the old clash resolves and a new one opens. A "Not a clash" verdict on the old type does not carry over. That is deliberate, because the situation has changed.
 

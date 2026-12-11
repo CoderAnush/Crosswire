@@ -25,7 +25,7 @@ Crosswire keeps only the quote sentences, which are needed as evidence.
 - MySQL-compatible, based on TiDB.
 - **No foreign keys.** The code keeps relationships correct.
 - **One statement per query.**
-- Per installation: 1 GiB in production, 128 MiB in development, 200 tables.
+- Per installation: 1 GiB in production, 256 MiB in staging, 128 MiB in development, 200 tables.
 - Query timeouts: 5 s for SELECT, 10 s for INSERT, UPDATE and DELETE, 20 s for schema changes.
 - Response up to 4 MiB and request up to 1 MiB per query.
 
@@ -230,7 +230,8 @@ export const migrations = migrationRunner
   .enqueue('v010_idx_clash_status', IDX_CLASH_STATUS)
   .enqueue('v011_idx_clash_thing', IDX_CLASH_THING)
   .enqueue('v012_idx_clash_item_a', IDX_CLASH_ITEM_A)
-  .enqueue('v013_idx_clash_item_b', IDX_CLASH_ITEM_B);
+  .enqueue('v013_idx_clash_item_b', IDX_CLASH_ITEM_B)
+  .run();   // nothing executes until run() is called
 ```
 
 Rules:
@@ -248,7 +249,9 @@ import sql from '@forge/sql';
 const res = await sql.prepare('SELECT id FROM things WHERE id = ?').bindParams(id).execute();
 // res.rows
 ```
-**[VERIFY]** the exact import and method names in the current `@forge/sql` documentation.
+Confirmed in Atlassian's docs: `import sql from '@forge/sql'`, `sql.prepare(...).bindParams(...).execute()`, and the result's `.rows`.
+
+**[VERIFY]** `INSERT IGNORE` and `INSERT ... ON DUPLICATE KEY UPDATE` are not mentioned in Atlassian's Forge SQL reference. Test both on the test site before relying on them, because the race-safe design in section 6.1 and 6.4 depends on them.
 
 ### 6.1 Things
 

@@ -10,7 +10,7 @@
 
 ## Global constraints
 - `CLAUDE.md` applies to every prompt.
-- Node 22.23.4+ or 24.22.1+.
+- Node 22.x or 24.x LTS. The minimums 22.23.4 and 24.22.1 are this project's own, unconfirmed by Atlassian. [VERIFY]
 - UI functions run at most 25 s; actions 55 s.
 - English only. No pull request or Slack reading.
 

@@ -58,9 +58,9 @@ The global page has one entry point and uses `Tabs`. The detail view is a state 
 
 | Severity | Word | Appearance |
 |---|---|---|
-| critical | Critical | `removed` |
-| warning | Warning | `moved` |
-| watch | Watch | `inprogress` |
+| critical | Critical | `danger` |
+| warning | Warning | `warning` |
+| watch | Watch | `information` |
 
 ### 4.2 useInvoke
 
