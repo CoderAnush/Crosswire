@@ -89,7 +89,8 @@ export function findClashes(claims: Claim[], today: string): ClashDraft[] {
         // Overdue when the hit date has already passed.
         overdue: result.hitDate !== null && result.hitDate < today,
       };
-      const key = `${draft.type}|${a.itemKey}|${b.itemKey}`;
+      // The key includes the Thing, so one item pair can clash over two different Things.
+      const key = `${draft.type}|${a.thingId}|${a.itemKey}|${b.itemKey}`;
       const prev = found.get(key);
       if (!prev || rank[draft.severity] > rank[prev.severity]) found.set(key, draft);
     }

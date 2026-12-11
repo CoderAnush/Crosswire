@@ -81,4 +81,15 @@ describe('findClashes', () => {
   it('repeated sentences make one clash', () => {
     expect(one([removes('2027-01-12'), removes('2027-01-12', { id: 'a2' }), needs('2027-01-15')])).toHaveLength(1);
   });
+  it('two different things with the same items both clash', () => {
+    // Regression: the one-per-pair key used to leave out thingId, so the second
+    // Thing's clash silently replaced the first one.
+    const drafts = one([
+      removes('2027-01-12', { thingId: 't1' }),
+      needs('2027-01-15', { thingId: 't1' }),
+      removes('2027-01-12', { id: 'a3', thingId: 't2' }),
+      needs('2027-01-15', { id: 'b3', thingId: 't2' }),
+    ]);
+    expect(drafts.map((d) => d.thingId).sort()).toEqual(['t1', 't2']);
+  });
 });
