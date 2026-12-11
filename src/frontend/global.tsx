@@ -76,6 +76,20 @@ const App = () => {
     }
   };
 
+  // DEVELOPMENT ONLY (prompt 6): runs the database migrations and lists what is applied.
+  const [migrationText, setMigrationText] = useState('Not run yet.');
+  const runMigrationsDev = async () => {
+    setMigrationText('Running...');
+    try {
+      const res = (await invoke('runMigrations', {})) as Result<{ ran: string[]; applied: string[] }>;
+      setMigrationText(res.ok
+        ? `Ran ${res.data.ran.length} new. Applied: ${res.data.applied.join(', ') || 'none'}.`
+        : `Migrations failed: ${res.message}`);
+    } catch {
+      setMigrationText('Migrations could not run. Try again.');
+    }
+  };
+
   // Totals for the pass mark: at least 9 of 12 real clashes, at most 2 false alarms.
   const real = accRows.filter((r) => r.expectedType !== null);
   const realFound = real.filter((r) => r.pass).length;
@@ -116,6 +130,10 @@ const App = () => {
         Test AI
       </Button>
       <Text>{output}</Text>
+
+      <Heading>Development: database</Heading>
+      <Button onClick={runMigrationsDev}>Run migrations</Button>
+      <Text>{migrationText}</Text>
 
       <Heading>Development: accuracy test</Heading>
       <Button isDisabled={accBusy} onClick={runAccuracy}>

@@ -6,6 +6,7 @@ import Resolver from '@forge/resolver';
 import { chat, list } from '@forge/llm';
 import { MODEL } from '../config';
 import { listCases, runAccuracyCase, type CaseResult } from '../dev/accuracy';
+import { migrations, runMigrations } from '../migrations';
 
 const resolver = new Resolver();
 
@@ -95,6 +96,20 @@ resolver.define('accuracyCase', async (req): Promise<Result<CaseResult>> => {
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.log(`accuracy case=${caseId} failed: ${message}`);
+    return { ok: false, code: 'error', message };
+  }
+});
+
+// DEVELOPMENT ONLY (prompt 6). Runs the database migrations and shows what has been applied.
+resolver.define('runMigrations', async (): Promise<Result<{ ran: string[]; applied: string[] }>> => {
+  try {
+    const ran = await runMigrations();
+    const applied = (await migrations.list()).map((m) => m.name);
+    console.log(`migrations ran=${ran.length} applied=${applied.length}`);
+    return { ok: true, data: { ran, applied } };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.log(`migrations failed: ${message}`);
     return { ok: false, code: 'error', message };
   }
 });
