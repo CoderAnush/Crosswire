@@ -61,12 +61,28 @@ function readToolAnswer(response: Awaited<ReturnType<typeof chat>>): unknown {
 // Squash text so the same claim written twice is recognised.
 const dedupeKey = (c: RawClaim) => `${c.action}|${c.thing.toLowerCase()}|${c.quote.toLowerCase().replace(/\s+/g, ' ')}`;
 
+// Counts for one extraction run. The accuracy test reads these; normal reads ignore them.
+export interface ExtractStats {
+  modelClaims: number;   // claims the model returned, before any check
+  kept: number;          // claims that passed every check
+  inTokens: number;
+  outTokens: number;
+}
+
+// Count the claims in a raw answer, without trusting its shape.
+function countModelClaims(raw: unknown): number {
+  const list = (raw as { claims?: unknown })?.claims;
+  return Array.isArray(list) ? list.length : 0;
+}
+
 // Read one item and return its checked claims.
 // knownThings are existing Thing names to reuse. today defaults to the real date; tests pass a fixed one.
+// stats, when given, is filled with counts for this run.
 export async function extractClaims(
   item: ItemText,
   knownThings: string[],
   today: string = new Date().toISOString().slice(0, 10),
+  stats?: ExtractStats,
 ): Promise<RawClaim[]> {
   const title = item.title.trim();
   const body = item.body.trim();
@@ -79,6 +95,7 @@ export async function extractClaims(
   const collected: RawClaim[] = [];
   let inTokens = 0;
   let outTokens = 0;
+  let modelClaims = 0;
 
   for (const chunk of chunks) {
     const response = await chat({
@@ -93,7 +110,9 @@ export async function extractClaims(
 
     // Every quote is checked against the title and this chunk only.
     const haystack = `${title}\n${chunk}`;
-    collected.push(...validateClaims(readToolAnswer(response), haystack, DEFAULT_SETTINGS.minConfidence));
+    const raw = readToolAnswer(response);
+    modelClaims += countModelClaims(raw);
+    collected.push(...validateClaims(raw, haystack, DEFAULT_SETTINGS.minConfidence));
   }
 
   // Remove repeats across chunks, then cap the count.
@@ -105,7 +124,10 @@ export async function extractClaims(
     return true;
   });
 
+  const kept = unique.slice(0, MAX_CLAIMS);
+  if (stats) Object.assign(stats, { modelClaims, kept: kept.length, inTokens, outTokens });
+
   // Log IDs and counts only, never the item text.
-  console.log(`extract item=${item.ref.source}:${item.ref.id} chunks=${chunks.length} claims=${Math.min(unique.length, MAX_CLAIMS)} in=${inTokens} out=${outTokens}`);
-  return unique.slice(0, MAX_CLAIMS);
+  console.log(`extract item=${item.ref.source}:${item.ref.id} chunks=${chunks.length} claims=${kept.length} in=${inTokens} out=${outTokens}`);
+  return kept;
 }

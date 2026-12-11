@@ -5,6 +5,7 @@
 import Resolver from '@forge/resolver';
 import { chat, list } from '@forge/llm';
 import { MODEL } from '../config';
+import { listCases, runAccuracyCase, type CaseResult } from '../dev/accuracy';
 
 const resolver = new Resolver();
 
@@ -69,6 +70,31 @@ resolver.define('testAi', async (): Promise<Result<AiTestData>> => {
     // Show the failure so it can be fixed. This is temporary test output.
     const message = err instanceof Error ? err.message : String(err);
     console.log(`testAi failed: ${message}`);
+    return { ok: false, code: 'error', message };
+  }
+});
+
+// DEVELOPMENT ONLY (prompt 5). The list of written accuracy cases.
+resolver.define('accuracyCases', async (): Promise<Result<ReturnType<typeof listCases>>> => {
+  return { ok: true, data: listCases() };
+});
+
+// DEVELOPMENT ONLY (prompt 5). Runs one written case. The screen calls this once per case,
+// so each call stays inside the 25 second limit for a resolver.
+resolver.define('accuracyCase', async (req): Promise<Result<CaseResult>> => {
+  // Check the ID from the screen before using it.
+  const caseId = (req.payload as { caseId?: unknown })?.caseId;
+  if (typeof caseId !== 'string' || !/^[A-Z]\d{1,2}$/.test(caseId)) {
+    return { ok: false, code: 'invalid', message: 'Unknown case.' };
+  }
+  try {
+    const result = await runAccuracyCase(caseId);
+    if (!result) return { ok: false, code: 'not_found', message: 'Unknown case.' };
+    console.log(`accuracy case=${caseId} pass=${result.pass} found=${result.found.length}`);
+    return { ok: true, data: result };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.log(`accuracy case=${caseId} failed: ${message}`);
     return { ok: false, code: 'error', message };
   }
 });
