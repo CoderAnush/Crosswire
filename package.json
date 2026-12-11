@@ -5,19 +5,22 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "lint": "eslint src/**/*",
+    "lint": "eslint src test",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@types/node": "^22.20.8",
-    "eslint": "^8.57.1",
-    "eslint-plugin-react-hooks": "^4.6.2",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@forge/api": "^8.6.0",
     "@forge/bridge": "^7.5.0",
+    "@forge/events": "^3.0.12",
     "@forge/kvs": "^2.1.4",
     "@forge/llm": "^1.1.1",
     "@forge/react": "^12.6.1",

@@ -10,10 +10,19 @@ export function toText(node: unknown): string {
   return walk(node).replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
+// The parts of a rich-text node this file reads. Every field is optional, because the input is untrusted.
+interface TextNode {
+  type?: string;
+  text?: string;
+  content?: unknown[];
+  attrs?: { text?: string; url?: string; timestamp?: unknown };
+}
+
 // Recursively turn one node (and its children) into text.
-function walk(node: any): string {
+function walk(input: unknown): string {
   // Plain strings are returned as they are; anything else that is not a node gives nothing.
-  if (!node || typeof node !== 'object') return typeof node === 'string' ? node : '';
+  if (!input || typeof input !== 'object') return typeof input === 'string' ? input : '';
+  const node = input as TextNode;
   if (node.type === 'text') return node.text ?? '';
   if (node.type === 'hardBreak') return '\n';
   // Mentions, status lozenges and links keep their visible words or URL.
@@ -29,5 +38,5 @@ function walk(node: any): string {
   const inner = Array.isArray(node.content) ? node.content.map(walk).join('') : '';
   // Table cells are separated by a bar so the model can see the columns.
   if (node.type === 'tableCell' || node.type === 'tableHeader') return inner.trim() + ' | ';
-  return BLOCKS.has(node.type) ? inner + '\n' : inner;
+  return node.type !== undefined && BLOCKS.has(node.type) ? inner + '\n' : inner;
 }

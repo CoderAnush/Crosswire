@@ -1,7 +1,8 @@
 // Items: one row per Jira issue or Confluence page we have read (DATA_MODEL sections 4.3 and 6.2).
 // Page and ticket text is never stored here, only title, link, team, owner, hash and state.
-import { exec, query } from './db';
+import { exec, query, type Row } from './db';
 import type { ItemState } from '../types';
+
 
 // One stored item row, in the shape the rest of the code uses.
 export interface ItemRow {
@@ -18,12 +19,14 @@ export interface ItemRow {
 
 // Read one item by its key, or null if we have never read it.
 export async function getItem(itemKey: string): Promise<ItemRow | null> {
-  const rows = await query<any>('SELECT * FROM items WHERE item_key = ?', [itemKey]);
+  const rows = await query<Row>('SELECT * FROM items WHERE item_key = ?', [itemKey]);
   const r = rows[0];
   if (!r) return null;
   return {
-    itemKey: r.item_key, source: r.source, sourceId: r.source_id, title: r.title,
-    url: r.url, teamId: r.team_id, ownerId: r.owner_id, contentHash: r.content_hash, state: r.state,
+    itemKey: String(r.item_key), source: r.source as 'jira' | 'conf', sourceId: String(r.source_id),
+    title: String(r.title), url: String(r.url), teamId: String(r.team_id),
+    ownerId: (r.owner_id as string | null) ?? null, contentHash: String(r.content_hash),
+    state: r.state as ItemState,
   };
 }
 

@@ -18,6 +18,17 @@ export function isRealDate(value: unknown): value is string {
 
 // Check every claim in the model's answer against the item text.
 // raw is whatever the model returned; itemText is the text it was shown; minConfidence is from settings.
+// One entry of the model's answer before it is checked. Every field is unknown until checked.
+interface RawItem {
+  action?: unknown;
+  thing?: unknown;
+  thingKind?: unknown;
+  aliases?: unknown;
+  date?: unknown;
+  quote?: unknown;
+  confidence?: unknown;
+}
+
 export function validateClaims(raw: unknown, itemText: string, minConfidence: number): RawClaim[] {
   // The answer must look like { claims: [...] }. Anything else gives no claims.
   const list = (raw as { claims?: unknown })?.claims;
@@ -27,9 +38,9 @@ export function validateClaims(raw: unknown, itemText: string, minConfidence: nu
   const haystack = squash(itemText);
   const out: RawClaim[] = [];
 
-  for (const c of list as any[]) {
+  for (const c of list as RawItem[]) {
     // Drop anything that is not an object or has an unknown action.
-    if (!c || !ACTIONS.includes(c.action)) continue;
+    if (!c || !(ACTIONS as unknown[]).includes(c.action)) continue;
     // The thing name must be text and not too long.
     if (typeof c.thing !== 'string' || !c.thing.trim() || c.thing.length > 200) continue;
     // The quote must appear word for word (ignoring case and spacing) in the item text.
@@ -39,7 +50,7 @@ export function validateClaims(raw: unknown, itemText: string, minConfidence: nu
     if (typeof c.confidence !== 'number' || !(c.confidence >= minConfidence)) continue;
 
     out.push({
-      action: c.action,
+      action: c.action as Action,
       thing: c.thing.trim(),
       thingKind: typeof c.thingKind === 'string' ? c.thingKind.slice(0, 30) : 'other',
       aliases: Array.isArray(c.aliases)

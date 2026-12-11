@@ -4,7 +4,10 @@ import { sql } from '@forge/sql';
 
 // Run one SQL statement with its parameters and return the rows.
 // Forge SQL allows one statement per call, so never join several with a semicolon.
-export async function query<T = any>(text: string, params: unknown[] = []): Promise<T[]> {
+// One database row before it is turned into a shared type. Callers read the columns they need.
+export type Row = Record<string, unknown>;
+
+export async function query<T = Row>(text: string, params: unknown[] = []): Promise<T[]> {
   const res = await sql.prepare(text).bindParams(...params).execute();
   return res.rows as T[];
 }
